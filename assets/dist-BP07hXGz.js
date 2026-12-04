@@ -1,0 +1,27 @@
+var e=(e,[t,n,r])=>[e[0][0]*t+e[0][1]*n+e[0][2]*r,e[1][0]*t+e[1][1]*n+e[1][2]*r,e[2][0]*t+e[2][1]*n+e[2][2]*r];function t([[e,t,n],[r,i,a],[o,s,c]]){let l=i*c-a*s,u=a*o-r*c,d=r*s-i*o,f=e*l+t*u+n*d;return[[l/f,(n*s-t*c)/f,(t*a-n*i)/f],[u/f,(e*c-n*o)/f,(n*r-e*a)/f],[d/f,(t*o-e*s)/f,(e*i-t*r)/f]]}var n=[[.4122214708,.5363325363,.0514459929],[.2119034982,.6806995451,.1073969566],[.0883024619,.2817188376,.6299787005]],r=[[.2104542553,.793617785,-.0040720468],[1.9779984951,-2.428592205,.4505937099],[.0259040371,.7827717662,-.808675766]],i=[[1.2249401762805598,-.22494017628055996,0],[-.04205695470968816,1.042056954709688,0],[-.019637554590334432,-.07863604555063188,1.0982736001409663]],a=t(n),o=t(r),s=t(i),c={OKLAB_TO_LMS:o,LMS_TO_LINEAR_SRGB:a,LINEAR_SRGB_TO_LINEAR_P3:s};function l(e){let t=Math.abs(e);return t<=.04045?e/12.92:Math.sign(e)*((t+.055)/1.055)**2.4}function u(e){let t=Math.abs(e);return t<=.0031308?e*12.92:Math.sign(e)*(1.055*t**(1/2.4)-.055)}function d({r:t,g:a,b:o,alpha:s},c=`srgb`){let u=[l(t),l(a),l(o)];c===`display-p3`&&(u=e(i,u));let[d,f,p]=e(r,e(n,u).map(Math.cbrt));return{l:d,a:f,b:p,alpha:s}}function f({l:t,a:n,b:r,alpha:i},c=`srgb`){let l=e(a,e(o,[t,n,r]).map(e=>e**3));return c===`display-p3`&&(l=e(s,l)),{r:u(l[0]),g:u(l[1]),b:u(l[2]),alpha:i}}var p=1e-7;function m({l:e,a:t,b:n,alpha:r}){let i=Math.hypot(t,n);return{l:e,c:i,h:i<p?0:(Math.atan2(n,t)*180/Math.PI+360)%360,alpha:r}}function h({l:e,c:t,h:n,alpha:r}){let i=n*Math.PI/180;return{l:e,a:t*Math.cos(i),b:t*Math.sin(i),alpha:r}}function g(e,t){return Math.hypot(e.l-t.l,e.a-t.a,e.b-t.b)}function _(e,t=`srgb`){let{r:n,g:r,b:i}=f(e,t);return[n,r,i].every(e=>e>=-1e-5&&e<=1.00001)}var v=e=>Math.min(1,Math.max(0,e));function y(e,t){let{r:n,g:r,b:i,alpha:a}=f(e,t);return{r:v(n),g:v(r),b:v(i),alpha:a}}var b=.02,x=1e-4;function S(e,t=`srgb`){let n=m(e);if(n.l>=1)return{r:1,g:1,b:1,alpha:e.alpha};if(n.l<=0)return{r:0,g:0,b:0,alpha:e.alpha};if(_(e,t))return y(e,t);let r=y(e,t);if(g(d(r,t),e)<b)return r;let i=0,a=n.c,o=!0;for(;a-i>x;){let e=(i+a)/2,s=h({...n,c:e});if(o&&_(s,t)){i=e;continue}r=y(s,t);let c=g(d(r,t),s);if(c<b){if(b-c<x)return r;o=!1,i=e}else a=e}return r}var C=`oklch(L C H), oklab(L a b), color(srgb|display-p3 r g b) or #hex`,w=/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i,T=/^([a-z-]+)\((.*)\)$/i,E=/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg)?$/i,D=e=>({ok:!1,message:e});function O(e){let t=e.trim();if(t.startsWith(`#`))return M(t);let n=T.exec(t);if(!n)return D(`"${e}" is not a colour. Use ${C}.`);let r=n[1].toLowerCase(),i=n[2].trim().split(/\s+/),a,o=`${r}()`;if(r===`color`){let e=i.shift().toLowerCase();if(e!==`srgb`&&e!==`display-p3`)return D(`color() supports srgb and display-p3, not "${e}".`);a=e,o=`color(${e})`}else if(r!==`oklch`&&r!==`oklab`)return D(`${r}() is not supported. Use ${C}.`);let s=i.indexOf(`/`),c=s===-1?i:i.slice(0,s),l=s===-1?[]:i.slice(s+1);if(c.length!==3||s!==-1&&l.length!==1)return D(`${o} expects 3 space-separated values and an optional "/ alpha", got "${n[2].trim()}".`);let u=k[r],f=[];for(let[e,t]of c.entries()){let n=j(t,u[e]);if(n===void 0)return D(`${o}: "${t}" is not a valid value.`);f.push(n)}let p=1;if(l.length){let e=j(l[0],`alpha`);if(e===void 0)return D(`${o}: alpha "${l[0]}" is not a valid value.`);p=Math.min(1,Math.max(0,e))}let[m,g,_]=f;if(a)return{ok:!0,color:d({r:m,g,b:_,alpha:p},a)};let v=Math.min(1,Math.max(0,m));return r===`oklab`?{ok:!0,color:{l:v,a:g,b:_,alpha:p}}:{ok:!0,color:h({l:v,c:Math.max(0,g),h:_,alpha:p})}}var k={oklch:[`l`,`c`,`h`],oklab:[`l`,`ab`,`ab`],color:[`rgb`,`rgb`,`rgb`]},A={l:1,c:.4,ab:.4,rgb:1,alpha:1};function j(e,t){let n=E.exec(e);if(!n)return;let r=Number(n[1]),i=n[2]?.toLowerCase();return i===`deg`?t===`h`?r:void 0:i===`%`?t===`h`?void 0:r/100*A[t]:r}function M(e){if(!w.test(e))return D(`"${e}" is not a valid hex colour. Use #rgb, #rgba, #rrggbb or #rrggbbaa.`);let t=e.slice(1);t.length<=4&&(t=t.replace(/./g,`$&$&`));let n=e=>parseInt(t.slice(e*2,e*2+2),16)/255;return{ok:!0,color:d({r:n(0),g:n(1),b:n(2),alpha:t.length===8?n(3):1})}}var N=(e,t)=>Number(e.toFixed(t));function P(e){let{l:t,c:n,h:r,alpha:i}=m(e),a=`${N(t,4)} ${N(n,4)} ${N(r,2)}`;return i<1?`oklch(${a} / ${N(i,4)})`:`oklch(${a})`}var F=e=>{let t=String(e);return/[.e]/.test(t)?t:`${t}.0`},I=e=>`mat3x3f(${[0,1,2].map(t=>e.map(e=>F(e[t])).join(`, `)).join(`,  `)})`,L=`
+const COLOR_OKLAB_TO_LMS = ${I(c.OKLAB_TO_LMS)};
+const COLOR_LMS_TO_LINEAR_SRGB = ${I(c.LMS_TO_LINEAR_SRGB)};
+const COLOR_LINEAR_SRGB_TO_LINEAR_P3 = ${I(c.LINEAR_SRGB_TO_LINEAR_P3)};
+
+fn color_srgb_encode(c: vec3f) -> vec3f {
+  let x = clamp(c, vec3f(0.0), vec3f(1.0));
+  return select(1.055 * pow(x, vec3f(1.0 / 2.4)) - 0.055, x * 12.92, x <= vec3f(0.0031308));
+}
+
+fn color_srgb_decode(c: vec3f) -> vec3f {
+  return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c <= vec3f(0.04045));
+}
+
+fn color_oklab_to_linear_srgb(lab: vec3f) -> vec3f {
+  let lms = COLOR_OKLAB_TO_LMS * lab;
+  return COLOR_LMS_TO_LINEAR_SRGB * (lms * lms * lms);
+}
+
+fn color_linear_srgb_to_linear_p3(c: vec3f) -> vec3f {
+  return COLOR_LINEAR_SRGB_TO_LINEAR_P3 * c;
+}
+
+fn color_oklab_to_linear_p3(lab: vec3f) -> vec3f {
+  return color_linear_srgb_to_linear_p3(color_oklab_to_linear_srgb(lab));
+}
+`;export{d as a,S as i,O as n,P as r,L as t};
